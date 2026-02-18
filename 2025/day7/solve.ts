@@ -1,42 +1,67 @@
 import * as fs from "fs";
 
 const inputMatrix = fs
-    .readFileSync("./01", "utf8")
+    .readFileSync("./00", "utf8")
     .trim()
     .split("\n")
-    .map((s) => s.trim().split(""));
-
-const p1 = ((matrix: string[][]) => {
-    const startColIndex = matrix[0].indexOf("S");
-
-    matrix[1][startColIndex] = "|";
-
-    let splits = 0;
-
-    for (let i = 2; i < matrix.length; i++) {
-        for (let j = 0; j < matrix[i].length; j++) {
-            const curr = matrix[i][j];
-
-            if (curr === "^") {
-                if (matrix[i - 1][j] === "|") {
-                    splits++
-
-                    matrix[i][j - 1] = '|'
-                    matrix[i][j + 1] = '|'
+    .map((s) =>
+        s
+            .trim()
+            .split("")
+            .map((c) => {
+                if (c === "S") {
+                    return 1;
                 }
 
-                continue;
-            }
+                if (c === ".") {
+                    return 0;
+                }
 
-            if(matrix[i - 1][j] === '|') {
-                matrix[i][j] = '|'
+                if (c === "^") {
+                    return -1;
+                }
+            }),
+    );
 
-                continue
-            }
+let splits = 0;
+
+for (let rI = 0; rI < inputMatrix.length - 1; rI++) {
+    for (let cI = 0; cI < inputMatrix[rI].length; cI++) {
+        const curr = inputMatrix[rI][cI];
+
+        if (curr < 1) continue;
+
+        const nextRowDown = inputMatrix[rI + 1][cI];
+
+        if (nextRowDown >= 0) {
+            inputMatrix[rI + 1][cI] += curr;
+            continue;
         }
+
+        inputMatrix[rI + 1][cI - 1] += curr
+        inputMatrix[rI + 1][cI + 1] += curr;
+        
+        splits++
     }
+}
 
-    return splits
-})(inputMatrix);
+const timelines = inputMatrix[inputMatrix.length - 1].reduce((a, c) => a + c, 0)
 
-console.log(p1);
+const drawMatrix = (matrix: number[][]) => {
+    console.table(
+        matrix.map((r) =>
+            r.map((c) => {
+                const padded = String(c).padStart(2, "");
+
+                if (c === -1) return `\x1b[35m${padded}\x1b[0m`;
+                if (c === 0) return `\x1b[90m ${padded}\x1b[0m`;
+
+                return `\x1b[33m ${padded}\x1b[0m`;
+            }),
+        ),
+    );
+};
+
+drawMatrix(inputMatrix);
+
+console.log({splits, timelines})
