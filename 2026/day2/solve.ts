@@ -9,42 +9,62 @@ const mapping = {
     v: 6,
 };
 
-const s = fs
-    .readFileSync("./input_00", "utf8")
+const p1 = fs
+    .readFileSync("./input_01", "utf8")
     .trim()
     .split("")
     .map((s) => mapping[s])
-    .reduce((acc, curr, i, arr) =>
-        i === arr.length - 1
-            ? acc - arr[0] + 1
-            : acc +
-              (curr >= arr[i + 1]
-                  ? acc + (6 - curr + arr[i + 1])
-                  : acc + arr[i + 1] - curr),
+    .reduce(
+        (acc, curr, i, arr) =>
+            i === 0
+                ? acc + curr - 1
+                : curr > arr[i - 1]
+                  ? acc + curr - arr[i - 1]
+                  : acc + curr + 6 - arr[i - 1],
+        0,
     );
 
-console.log(s);
+console.log(p1);
 
+const p2 = fs
+    .readFileSync("./input_01", "utf8")
+    .trim()
+    .split("")
+    .map((s) => mapping[s])
+    .sort((a, b) => {
+        if (a === 1 && b === 1) return 0;
 
-// 0
-// 2,5,5,6,5
-// *
-// 0 + 5 - 2 = 3
-//
-// 3
-// 2,5,5,6,5
-//   *
-// 3 + (6 - 5 + 5) = 3 + 6 = 9
-//
-// 9
-// 2,5,5,6,5
-//     *
-// 9 + 6 - 5 = 10
-//
-// 10
-// 2,5,5,6,5
-//       *
-// 10 + (6 - 6 + 5) = 15
-    
+        if (a === 1) return -1;
 
+        if (b === 1) return 1;
 
+        return b - a;
+    })
+    .map((x) => (x === 1 ? 6 : x))
+    .reduce(
+        (acc, curr, i, arr) =>
+            i === 0
+                ? acc + curr - 1
+                : curr > arr[i - 1]
+                  ? acc + curr - arr[i - 1]
+                  : acc + curr + 6 - arr[i - 1],
+        0,
+    );
+console.log(p2);
+
+const p2_2 = fs
+    .readFileSync("./input_01", "utf8")
+    .trim()
+    .split("")
+    .map((s) => (s === "r" ? 6 : mapping[s]))
+    .sort((a, b) => a - b)
+    .reduce(
+        (acc, curr, i, arr) =>
+            i === 0
+                ? acc + curr - 1
+                : curr > arr[i - 1]
+                  ? acc + curr - arr[i - 1]
+                  : acc + curr + 6 - arr[i - 1],
+        0,
+    );
+console.log(p2_2);
